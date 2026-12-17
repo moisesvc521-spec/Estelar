@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0a1230">
+  <link rel="icon" href="data:,">
+  <title>Estelar - Navidad y Año Nuevo</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      height: 100vh;
+      overflow: hidden;
+      background: #0a1230;
+      color: #fff;
+    }
+
+    #portada {
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    #portada h1 {
+      color: gold;
+      font-size: 42px;
+    }
+
+    #verBtn {
+      padding: 18px 28px;
+      border: 0;
+      border-radius: 30px;
+      background: gold;
+      box-shadow: 0 0 30px gold;
+      font-size: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #app {
+      display: none;
+      height: 100vh;
+      flex-direction: column;
+    }
+
+    .top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px;
+    }
+
+    .logo,
+    .tabs {
+      border-radius: 20px;
+      background: #1a234a;
+    }
+
+    .logo {
+      padding: 8px 14px;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 4px;
+      padding: 4px;
+    }
+
+    .tabs button {
+      padding: 8px 14px;
+      border: 0;
+      border-radius: 16px;
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .tabs button.active {
+      background: #d4a017;
+      color: #000;
+      font-weight: bold;
+    }
+
+    .msg {
+      min-height: 70px;
+      margin: 10px 14px;
+      padding: 14px;
+      border: 1px solid #d4a017;
+      border-radius: 16px;
+      color: #ffd75e;
+      font-style: italic;
+      text-align: center;
+    }
+
+    .stage {
+      position: relative;
+      display: flex;
+      min-height: 0;
+      flex: 1;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .moon {
+      position: absolute;
+      top: 10px;
+      left: 30px;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff8c9;
+      box-shadow: 0 0 40px #fff8c9;
+    }
+
+    .snow-ground {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      height: 100px;
+      border-radius: 50% 50% 0 0;
+      background: #dbe9ff;
+    }
+
+    .tree {
+      position: relative;
+      z-index: 2;
+      width: 210px;
+      height: 290px;
+      flex: 0 0 210px;
+    }
+
+    .star {
+      position: absolute;
+      z-index: 5;
+      top: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: gold;
+      font-size: 42px;
+    }
+
+    .layer {
+      position: absolute;
+      left: 50%;
+      width: 0;
+      height: 0;
+      transform: translateX(-50%);
+      border-right: 60px solid transparent;
+      border-bottom: 70px solid var(--verde, #0e7a2e);
+      border-left: 60px solid transparent;
+    }
+
+    .layer.l1 {
+      top: 20px;
+      border-right-width: 35px;
+      border-bottom-width: 55px;
+      border-left-width: 35px;
+    }
+
+    .layer.l2 {
+      top: 65px;
+      border-right-width: 55px;
+      border-bottom-width: 75px;
+      border-left-width: 55px;
+    }
+
+    .layer.l3 {
+      top: 120px;
+      border-right-width: 80px;
+      border-bottom-width: 90px;
+      border-left-width: 80px;
+    }
+
+    .layer.l4 {
+      top: 180px;
+      border-right-width: 105px;
+      border-bottom-width: 95px;
+      border-left-width: 105px;
+    }
+
+    .trunk {
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      width: 24px;
+      height: 28px;
+      transform: translateX(-50%);
+      background: #6b3a1a;
+    }
+
+    .light {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: gold;
+      box-shadow: 0 0 10px gold;
+    }
+
+    .gifts {
+      position: absolute;
+      z-index: 4;
+      right: 12%;
+      bottom: 70px;
+      left: 12%;
+      height: 38px;
+    }
+
+    .gift {
+      position: absolute;
+      bottom: 0;
+      display: flex;
+      width: 32px;
+      height: 32px;
+      align-items: center;
+      justify-content: center;
+      background: #e22;
+    }
+
+    .sphere {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      display: none;
+      width: 180px;
+      height: 180px;
+      align-items: center;
+      justify-content: center;
+      transform: translate(-50%, -50%) scale(1);
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fff3b0, #ffb700 45%, #b77900 80%);
+      box-shadow: 0 0 50px gold;
+      text-align: center;
+      cursor: pointer;
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+
+    .sphere.behind {
+      z-index: 1;
+      transform: translate(-50%, -50%) scale(0.2);
+      opacity: 0;
+    }
+
+    .sphere.front {
+      z-index: 10;
+      transform: translate(-50%, -50%) scale(1);
+      opacity: 1;
+    }
+
+    .credits {
+      position: fixed;
+      z-index: 30;
+      display: none;
+      justify-content: center;
+      overflow: hidden;
+      background: rgb(0 0 0 / 92%);
+      inset: 0;
+    }
+
+    .credits-inner {
+      position: absolute;
+      top: 100%;
+      width: 90%;
+      color: #ffe9a0;
+      line-height: 2;
+      text-align: center;
+      animation: subir 20s linear infinite;
+    }
+
+    @keyframes subir {
+      to {
+        top: -80%;
+      }
+    }
+
+    .close {
+      position: absolute;
+      z-index: 31;
+      top: 16px;
+      right: 16px;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 12px;
+      background: red;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .panel {
+      position: fixed;
+      z-index: 25;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: none;
+      max-height: 55vh;
+      overflow: auto;
+      padding: 14px;
+      border-radius: 20px 20px 0 0;
+      background: #101a3a;
+    }
+
+    .panel h3 {
+      margin-bottom: 8px;
+      color: gold;
+    }
+
+    .panel button {
+      margin: 4px;
+      padding: 8px 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #333;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .panel input,
+    .panel textarea {
+      width: 100%;
+      margin: 6px 0;
+      padding: 10px;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .panel textarea {
+      min-height: 80px;
+      resize: vertical;
+    }
+
+    .panel .tabBtn.active {
+      background: gold;
+      color: #000;
+      font-weight: bold;
+    }
+
+    .bottomBar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      background: #101a3a;
+    }
+
+    .bottomBar button {
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 12px;
+      background: #ff3b3b;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .snowflake {
+      position: fixed;
+      z-index: 1;
+      top: -10px;
+      color: #fff;
+      pointer-events: none;
+      animation: caer linear infinite;
+    }
+
+    @keyframes caer {
+      to {
+        transform: translateY(100vh);
+      }
+    }
+
+    @media (max-width: 480px) {
+      #portada h1 {
+        font-size: 34px;
+      }
+
+      .top {
+        padding: 8px;
+      }
+
+      .tabs button {
+        padding: 8px 10px;
+      }
+
+      .msg {
+        margin: 6px 10px;
+        padding: 10px;
+        font-size: 14px;
+      }
+
+      .tree {
+        transform: scale(0.82);
+        transform-origin: bottom center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="portada">
+    <div style="font-size: 70px" aria-hidden="true">🎄</div>
+    <h1>⭐ Estelar ⭐</h1>
+    <p>Tu app de Navidad y Año Nuevo<br>Pino nuevo • Esfera Mágica solo en Año Nuevo</p>
+    <button id="verBtn" type="button" onclick="verApp()">✨ Ver App Estelar ✨</button>
+  </div>
+
+  <div id="app">
+    <div class="top">
+      <div class="logo">⭐ Estelar</div>
+      <div class="tabs" aria-label="Celebración">
+        <button id="btnNav" class="active" type="button" onclick="cambiar('navidad')">Navidad</button>
+        <button id="btnAno" type="button" onclick="cambiar('ano')">Año Nuevo</button>
+      </div>
+    </div>
+    <div class="msg" id="mensaje" aria-live="polite">¡Feliz Navidad! Que la paz, el amor y la luz iluminen tu hogar y el de las personas que más quieres.</div>
+    <div class="stage">
+      <div class="moon" aria-hidden="true"></div>
+      <div class="snow-ground" aria-hidden="true"></div>
+      <div id="regalos" class="gifts" aria-label="Regalos bajo el pino"></div>
+      <div class="tree" aria-label="Pino de Navidad">
+        <div class="star" aria-hidden="true">★</div>
+        <div class="layer l1"></div>
+        <div class="layer l2"></div>
+        <div class="layer l3"></div>
+        <div class="layer l4"></div>
+        <div class="light" style="top: 40px; left: 90px"></div>
+        <div class="light" style="top: 80px; left: 60px"></div>
+        <div class="light" style="top: 140px; left: 140px"></div>
+        <div class="light" style="top: 200px; left: 70px"></div>
+        <div class="trunk"></div>
+      </div>
+      <div class="sphere behind" id="esfera" onclick="abrirCreditos()" onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); abrirCreditos(); }" role="button" tabindex="0" aria-label="Abrir mensajes de Año Nuevo">
+        <small>✨ Tócame<br>Esfera Mágica<br>Año Nuevo ✨</small>
+      </div>
+    </div>
+
+    <div class="credits" id="creditos" aria-label="Mensajes de Año Nuevo">
+      <button class="close" type="button" onclick="cerrarCreditos()">Cerrar ✕</button>
+      <div class="credits-inner" id="listaCreditos"></div>
+    </div>
+
+    <div class="panel" id="panel">
+      <h3>Panel Estelar</h3>
+      <button class="tabBtn active" type="button" onclick="verPestana('arbol', this)">🌲 Árbol</button>
+      <button class="tabBtn" type="button" onclick="verPestana('regalos', this)">🎁 Regalos</button>
+      <button class="tabBtn" type="button" onclick="verPestana('mensajes', this)">💌 Mensajes</button>
+      <button class="tabBtn" type="button" onclick="verPestana('historial', this)">📜 Historial</button>
+      <div id="p-arbol">
+        <p>Color del pino:</p>
+        <button type="button" onclick="cambiarPino('#0e7a2e')">Verde</button>
+        <button type="button" onclick="cambiarPino('#1a5cff')">Azul</button>
+        <button type="button" onclick="cambiarPino('#a020f0')">Morado</button>
+        <p><button type="button" onclick="toggleNieve()">Prender / Apagar nieve ❄️</button></p>
+      </div>
+      <div id="p-regalos" style="display: none">
+        <p>Pon un regalo bajo el pino:</p>
+        <button type="button" onclick="ponerRegalo()">🎁 Poner regalo</button>
+        <div id="misRegalos" aria-live="polite"></div>
+      </div>
+      <div id="p-mensajes" style="display: none">
+        <label for="nombre">Tu nombre:</label>
+        <input id="nombre" placeholder="Ej: Moises" autocomplete="name">
+        <label for="textoMsg">Tu mensaje:</label>
+        <textarea id="textoMsg" placeholder="Ej: Feliz Año Nuevo familia..."></textarea>
+        <button type="button" onclick="guardarMensaje()" style="background: gold; color: #000">Guardar mensaje</button>
+        <p id="confirmMsg" style="color: #8aff8a" aria-live="polite"></p>
+      </div>
+      <div id="p-historial" style="display: none">
+        <div id="listaHistorial"></div>
+      </div>
+      <button type="button" onclick="cerrarPanel()" style="background: red">Cerrar panel</button>
+    </div>
+
+    <div class="bottomBar">
+      <span>● Estelar • Vista despejada</span>
+      <button type="button" onclick="abrirPanel()">Abrir panel ▲</button>
+    </div>
+  </div>
+
+  <script>
+    const mensajes = [
+      "Familia López ❤️ ¡Feliz Año Nuevo! Mucha salud y unión para todos.",
+      "María G. - Que este año te traiga paz y grandes alegrías.",
+      "Carlos y Ana - ¡Gracias por un año increíble!",
+      "Familia Torres - Que cada día brille como esta estrella.",
+      "Lucía - Paz, amor y luz para ti y los tuyos."
+    ];
+    const historial = ["App abierta"];
+    let nieveOn = true;
+
+    function verApp() {
+      document.getElementById("portada").style.display = "none";
+      document.getElementById("app").style.display = "flex";
+    }
+
+    function cambiar(modo) {
+      const esfera = document.getElementById("esfera");
+      document.getElementById("btnNav").classList.toggle("active", modo === "navidad");
+      document.getElementById("btnAno").classList.toggle("active", modo === "ano");
+
+      if (modo === "navidad") {
+        document.getElementById("mensaje").textContent =
+          "¡Feliz Navidad! Que la paz, el amor y la luz iluminen tu hogar y el de las personas que más quieres.";
+        esfera.style.display = "none";
+        agregarHistorial("Modo cambiado a Navidad - esfera oculta");
+        return;
+      }
+
+      document.getElementById("mensaje").textContent =
+        "¡Feliz Año Nuevo! Gracias por acompañarnos; que este nuevo año traiga salud, unión y grandes alegrías para ti y los tuyos.";
+      esfera.style.display = "flex";
+      esfera.className = "sphere behind";
+      window.setTimeout(() => {
+        if (document.getElementById("btnAno").classList.contains("active")) {
+          esfera.className = "sphere front";
+        }
+      }, 400);
+      agregarHistorial("Modo cambiado a Año Nuevo - esfera mágica activada");
+    }
+
+    function abrirCreditos() {
+      const lista = document.getElementById("listaCreditos");
+      lista.replaceChildren();
+      const titulo = document.createElement("h3");
+      titulo.textContent = "✨ Mensajes de Año Nuevo ✨";
+      lista.append(titulo);
+      mensajes.forEach((mensaje) => {
+        const parrafo = document.createElement("p");
+        parrafo.textContent = mensaje;
+        lista.append(parrafo, document.createElement("br"));
+      });
+      const cierre = document.createElement("p");
+      cierre.textContent = "✨ Gracias por acompañarnos ✨";
+      lista.append(cierre);
+      document.getElementById("creditos").style.display = "flex";
+    }
+
+    function cerrarCreditos() {
+      document.getElementById("creditos").style.display = "none";
+    }
+
+    function abrirPanel() {
+      document.getElementById("panel").style.display = "block";
+    }
+
+    function cerrarPanel() {
+      document.getElementById("panel").style.display = "none";
+    }
+
+    function verPestana(id, boton) {
+      ["arbol", "regalos", "mensajes", "historial"].forEach((pestana) => {
+        document.getElementById("p-" + pestana).style.display = pestana === id ? "block" : "none";
+      });
+      document.querySelectorAll(".tabBtn").forEach((elemento) => elemento.classList.remove("active"));
+      boton.classList.add("active");
+    }
+
+    function cambiarPino(color) {
+      document.documentElement.style.setProperty("--verde", color);
+      agregarHistorial("Color del pino cambiado");
+    }
+
+    function toggleNieve() {
+      nieveOn = !nieveOn;
+      document.querySelectorAll(".snowflake").forEach((copo) => {
+        copo.style.display = nieveOn ? "block" : "none";
+      });
+    }
+
+    function ponerRegalo() {
+      const regalo = document.createElement("div");
+      regalo.className = "gift";
+      regalo.style.left = `${Math.random() * 88}%`;
+      regalo.textContent = "🎁";
+      document.getElementById("regalos").append(regalo);
+
+      const contador = document.getElementById("misRegalos");
+      contador.textContent = `Regalos colocados: ${document.querySelectorAll(".gift").length}`;
+      agregarHistorial("Regalo colocado bajo el pino");
+    }
+
+    function guardarMensaje() {
+      const nombre = document.getElementById("nombre").value.trim() || "Anónimo";
+      const texto = document.getElementById("textoMsg").value.trim();
+      if (!texto) {
+        window.alert("Escribe tu mensaje");
+        return;
+      }
+
+      mensajes.push(`${nombre} - ${texto}`);
+      document.getElementById("confirmMsg").textContent =
+        "¡Guardado! Ya sale en los créditos de Año Nuevo.";
+      agregarHistorial(`Mensaje guardado de ${nombre}`);
+      document.getElementById("textoMsg").value = "";
+    }
+
+    function agregarHistorial(texto) {
+      historial.push(texto);
+      const lista = document.getElementById("listaHistorial");
+      const entrada = document.createElement("p");
+      entrada.textContent = `• ${texto}`;
+      lista.append(entrada);
+    }
+
+    agregarHistorial("App creada");
+    for (let i = 0; i < 25; i += 1) {
+      const copo = document.createElement("div");
+      copo.className = "snowflake";
+      copo.textContent = "•";
+      copo.style.left = `${Math.random() * 100}%`;
+      copo.style.animationDuration = `${4 + Math.random() * 4}s`;
+      document.body.append(copo);
+    }
+  </script>
+</body>
+</html>
